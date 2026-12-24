@@ -66,8 +66,19 @@ def test_folder_read_by_spimprep(tmp_path):
     assert info.number("xyz-Table", "Y", "End pos") == -200
     assert info.get("Image sizes", "Blaze X") == "30 pixel"
     xml = blaze.read_description(next(tmp_path.glob("*01 x 02]_C01*")))
-    assert xml.count("Blaze[01 x 02]_C01") == 2  # its UUID and TileConfiguration
+    assert xml.count("Blaze[01 x 02]_C01") == 3  # UUID, TileConfiguration, index
+    assert "[01 x 02]_C01.ome.tif?1,2,1/" in xml
     assert re.search(r'ExcitationWL="561"', xml)
+
+
+def test_source_names():
+    xml = (
+        '<Dataset ID="1" Name="260101_Batch"/><UUID FileName="10-00-00_a mouse_Blaze['
+        '00 x 00]_C00.ome.tif"/><prop fname="Label" nTy="5" Value="Someone 4X"/>'
+    )
+    assert blaze.source_names(xml) == {
+        "260101_Batch", "10-00-00_a mouse", "a mouse", "Someone 4X",
+    }
 
 
 def test_missing_property_is_an_error():

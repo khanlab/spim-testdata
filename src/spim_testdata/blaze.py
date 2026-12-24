@@ -395,6 +395,7 @@ PLAIN_XML = """<?xml version="1.0" encoding="UTF-8"?><OME xmlns="http://www.open
 <ActiveFilterIdx ActiveFilterIdx="0"/>
 <IsPartOfMosaic IsPartOfMosaic="1"/>
 <TileConfiguration TileConfiguration=""/>
+<FilenameAxesMap FilenameAxesMap=""/>
 <DataAxis0 AxisName="X" Offset="0" PhysicalUnit="0" Steps="0"/>
 <DataAxis1 AxisName="Y" Offset="0" PhysicalUnit="0" Steps="0"/>
 <DataAxis2 AxisName="C" Offset="0.000000" PhysicalUnit="1.000000" Steps="0"/>
@@ -551,12 +552,24 @@ def ome_xml(
         for i in range(nc)
     )
     xml = _set_attrs(xml, "TileConfiguration", {"TileConfiguration": f"{nc} {config}"})
+    # the same files with their (channel, column, row) indices
+    index = "".join(
+        f"{tile_name(prefix, r, k, i)}?{i},{k},{r}/"
+        for r in range(grid.n_rows)
+        for k in range(grid.n_cols)
+        for i in range(nc)
+    )
+    xml = _set_attrs(xml, "FilenameAxesMap", {"FilenameAxesMap": index})
     if template is not None:
         xml = _set_props(
             xml,
             {
                 "ActiveTemplateName": title,
                 "Label": title,
+                "seq_autosave_prefix": prefix,
+                # the manufacturer's calibration tables, not acquisition settings
+                "Blaze LightSheetCalibration": "",
+                "Blaze FocusOffsets": "",
                 "xyz-Table UserRequestedFovSizeX": f"{x1 - x0 + lx:.6f}",
                 "xyz-Table UserRequestedFovSizeY": f"{y1 - y0 + ly:.6f}",
                 "xyz-Table UserRequestedOverlapInPercentX": f"{100 * grid.overlap_yx[1] / nx:.6f}",
@@ -587,7 +600,24 @@ def ome_xml(
             },
         )
     ElementTree.fromstring(xml.encode("utf-8"))  # raises if not well-formed
+    if template is not None:
+        for old in source_names(template):
+            if old.lower() in xml.lower():
+                raise ValueError(f"the source scan's {old!r} is still in the OME-XML")
     return xml
+
+
+def source_names(template: str) -> set:
+    """Names in a source scan's OME-XML that must not be in the derived one: its
+    file prefix (with and without the time) and the title given by the operator."""
+    names = set()
+    for m in re.finditer(r'FileName="([^"]+)_Blaze\[', template):
+        names |= {m[1], re.sub(r"^\d\d-\d\d-\d\d_", "", m[1])}
+    for key in ("ActiveTemplateName", "Label", "seq_autosave_prefix"):
+        for m in re.finditer(rf'fname="{key}"[^>]* Value="([^"]+)"', template):
+            names.add(m[1])
+    names |= set(re.findall(r'<Dataset [^>]*Name="([^"]+)"', template))
+    return names
 
 
 # ---------------------------------------------------------------------------
