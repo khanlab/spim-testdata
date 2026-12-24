@@ -11,3 +11,4 @@ _version.py
 /dist/
 /unzipped/
 /checks/__pycache__/
+/final/
