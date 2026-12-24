@@ -8,3 +8,6 @@ _version.py
 /logs/
 /venv/
 /slurm/
+/dist/
+/unzipped/
+/checks/__pycache__/
