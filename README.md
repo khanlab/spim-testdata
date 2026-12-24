@@ -49,8 +49,15 @@ unzip spim-crop-3um_tiles.zip
 spimprep run spim-crop-3um_tiles/tiles crop.ome.zarr --channels Abeta CD31 Iba1 --binning 1
 
 unzip spim-brain-26um_bids.zip
-spimquant spim-brain-26um_bids out participant --registration-level 0 --atlas-segs roi198 --cores 8
+spimquant spim-brain-26um_bids out participant --registration-level 0 --atlas-segs roi198 \
+  --seg_method Abeta=dog+s30r3k20 --cores 32 --gpu yes
 ```
+
+That takes about 25 minutes with 32 cores and a GPU. SPIMquant's default plaque model
+needs about 4 µm voxels, and global thresholds (`gmm`, `otsu`) select large parts of the
+background at 26 µm. The local-contrast method above finds about 3600 objects, some of
+them along the brain surface. The results are for testing the software, not for
+measuring plaques.
 
 `--binning 1` (2 for the 13 µm brain) because the overlaps are only 40–96 pixels.
 
