@@ -260,7 +260,8 @@ def build_retile(recipe: dict, source: Path, out: Path) -> dict:
 
 
 def write_volumes(recipe, out: Path, data, spacing, origin) -> None:
-    """The stitched volume as OME-Zarr 0.4, .ozx (0.5) and Imaris."""
+    """The stitched volume as OME-Zarr 0.4 (c, z, y, x), .ozx (0.5; t, c, z, y, x as
+    SPIMprep writes it) and Imaris."""
     from spimprep_core.io.imaris import zarr_to_ims
 
     channels = load_channels(recipe)
@@ -269,7 +270,14 @@ def write_volumes(recipe, out: Path, data, spacing, origin) -> None:
         out / f"{name}.ome.zarr", data, spacing, origin, channels, orient
     )
     z5 = volume.write_ome_zarr(
-        out / "tmp05.ome.zarr", data, spacing, origin, channels, orient, ngff="0.5"
+        out / "tmp05.ome.zarr",
+        data,
+        spacing,
+        origin,
+        channels,
+        orient,
+        ngff="0.5",
+        time_axis=True,
     )
     volume.write_ozx(z5, out / f"{name}.ozx")
     shutil.rmtree(z5)

@@ -17,8 +17,8 @@ Each one has four files:
 | file | contents | for |
 |---|---|---|
 | `<name>_tiles.zip` | `tiles/`: Blaze OME-TIFF z-stacks and `measurementInfo.txt`; `dataset.json`; for the brains, `truth/` | SPIMprep, mind-spim-qc raw tiles page |
-| `<name>_bids.zip` | BIDS dataset with the stitched volume as OME-Zarr 0.4 and its sidecars | SPIMquant |
-| `<name>.ozx` | the volume as single-file OME-Zarr 0.5 | mind-spim-qc, SPIMquant |
+| `<name>_bids.zip` | BIDS dataset with the stitched volume as OME-Zarr 0.4 (axes c, z, y, x) and its sidecars | SPIMquant |
+| `<name>.ozx` | the volume as single-file OME-Zarr 0.5 (axes t, c, z, y, x, as in SPIMprep's output) | mind-spim-qc, SPIMquant |
 | `<name>.ims` | the volume as Imaris | mind-spim-qc, SPIMquant |
 
 All volumes and tiles are RPI (`xyz_orientation`). An `.ims` file can't store

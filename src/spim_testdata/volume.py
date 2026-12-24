@@ -80,15 +80,16 @@ def pyramid_factors(shape_zyx, spacing_zyx, min_size=64):
 
 
 def write_ome_zarr(
-    path, data: np.ndarray, spacing_zyx, origin_zyx, channels, orientation, ngff="0.4"
+    path, data: np.ndarray, spacing_zyx, origin_zyx, channels, orientation, ngff="0.4", time_axis=False
 ):
-    """data: (c, z, y, x) uint16. ngff 0.4 (Zarr v2) or 0.5 (Zarr v3), with axes
-    t, c, z, y, x as SPIMprep writes them; origin: world position (um) of the
-    first voxel's centre."""
+    """data: (c, z, y, x) uint16. ngff 0.4 (Zarr v2) or 0.5 (Zarr v3). time_axis:
+    axes t, c, z, y, x, as SPIMprep writes them, else c, z, y, x. origin: world
+    position (um) of the first voxel's centre."""
     path = Path(path)
     if path.exists():
         shutil.rmtree(path)
     v2 = ngff == "0.4"
+    t = 1 if time_axis else 0
     root = zarr.open_group(str(path), mode="w", zarr_format=2 if v2 else 3)
     datasets = []
     level, prev = data, (1, 1, 1)
@@ -106,31 +107,32 @@ def write_ome_zarr(
             kw["compressors"] = zarr.codecs.BloscCodec(
                 cname="zstd", clevel=7, shuffle="bitshuffle"
             )
-            kw["dimension_names"] = list("tczyx")
+            kw["dimension_names"] = list("tczyx"[1 - t :])
         arr = root.create_array(
             str(i),
-            shape=(1, *level.shape),
-            chunks=(1, 1, *(min(128, n) for n in level.shape[1:])),
+            shape=(*[1] * t, *level.shape),
+            chunks=(*[1] * t, 1, *(min(128, n) for n in level.shape[1:])),
             dtype="uint16",
             fill_value=0,
             **kw,
         )
-        arr[0] = level
+        arr[...] = level[None] if time_axis else level
         scale = [s * k for s, k in zip(spacing_zyx, f)]
         shift = [o + s * (k - 1) / 2 for o, s, k in zip(origin_zyx, spacing_zyx, f)]
         datasets.append(
             {
                 "path": str(i),
                 "coordinateTransformations": [
-                    {"type": "scale", "scale": [1.0, 1.0, *scale]},
-                    {"type": "translation", "translation": [0.0, 0.0, *shift]},
+                    {"type": "scale", "scale": [1.0] * (t + 1) + scale},
+                    {"type": "translation", "translation": [0.0] * (t + 1) + shift},
                 ],
             }
         )
     multiscales = [
         {
             "name": path.name.split(".")[0],
-            "axes": [{"name": "t", "type": "time"}, {"name": "c", "type": "channel"}]
+            "axes": [{"name": "t", "type": "time"}] * t
+            + [{"name": "c", "type": "channel"}]
             + [{"name": a, "type": "space", "unit": "micrometer"} for a in "zyx"],
             "datasets": datasets,
             "type": "mean",

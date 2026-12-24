@@ -93,13 +93,15 @@ def test_pyramid_and_zarr(tmp_path):
     data = (data % 60000).astype(np.uint16)
     f = volume.pyramid_factors(data.shape[1:], (10, 2.5, 2.5))
     assert f[:3] == [(1, 1, 1), (1, 2, 2), (1, 4, 4)] or f[1] == (1, 2, 2)
-    for ngff in ("0.4", "0.5"):
+    for ngff, t in (("0.4", False), ("0.5", True), ("0.4", True)):
         p = volume.write_ome_zarr(
-            tmp_path / f"a{ngff}.ome.zarr", data, (10, 2.5, 2.5), (0, 1, 2), CH, "RPI", ngff
+            tmp_path / f"a{ngff}.ome.zarr", data, (10, 2.5, 2.5), (0, 1, 2), CH, "RPI", ngff, t
         )
         g = zarr.open_group(str(p), mode="r")
-        assert np.array_equal(g["0"][0], data)
+        assert np.array_equal(g["0"][0] if t else g["0"][:], data)
         at = dict(g.attrs).get("ome", dict(g.attrs))
+        axes = "".join(a["name"] for a in at["multiscales"][0]["axes"])
+        assert axes == ("tczyx" if t else "czyx")
         ds = at["multiscales"][0]["datasets"][1]["coordinateTransformations"]
         assert ds[0]["scale"][-3:] == [10, 5, 5]
         assert ds[1]["translation"][-3:] == [0, 2.25, 3.25]
@@ -147,7 +149,7 @@ def test_retile(tmp_path):
     flat = tifffile.imread(out / "truth/flatfield.tif")
     import zarr
 
-    ref = zarr.open_group(str(out / "spim-t.ome.zarr"), mode="r")["0"][0]
+    ref = zarr.open_group(str(out / "spim-t.ome.zarr"), mode="r")["0"][:]
     assert np.array_equal(
         ref[:, :, 5, 5], volume.bin_mean(vol, (1, 2, 2))[:, 1:-1, ::-1][:, :, 7, 7]
     )
