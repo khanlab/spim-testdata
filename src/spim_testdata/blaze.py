@@ -18,6 +18,7 @@ import struct
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
+from xml.etree import ElementTree
 
 import numpy as np
 import tifffile
@@ -401,6 +402,7 @@ PLAIN_XML = """<?xml version="1.0" encoding="UTF-8"?><OME xmlns="http://www.open
 <DataAxis4 AxisName="xyz-Table X" Offset="0" PhysicalUnit="0" Steps="0"/>
 <DataAxis5 AxisName="xyz-Table Y" Offset="0" PhysicalUnit="0" Steps="0"/>
 </ca:CustomAttributes>
+</Image>
 </OME>
 """
 
@@ -584,6 +586,7 @@ def ome_xml(
                 "xyz-Table ZRes": nz,
             },
         )
+    ElementTree.fromstring(xml.encode("utf-8"))  # raises if not well-formed
     return xml
 
 
