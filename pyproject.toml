@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spim-testdata"
+dynamic = ["version"]
+description = "Small, shareable lightsheet test datasets derived from full-size acquisitions, in the formats SPIMprep, SPIMquant and mind-spim-qc read"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Khan Lab" }]
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "numpy>=1.24",
+    "h5py>=3.8",
+    "tifffile>=2024.1",
+    "zarr>=3.0.8,<4",
+    "pyyaml>=6",
+    # Imaris writer; also `spimprep`, which stitches the real-tile dataset
+    "spimprep-core>=0.1.3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+spim-testdata = "spim_testdata.cli:main"
+
+[tool.hatch.version]
+source = "vcs"
+raw-options = { fallback_version = "0.0.0" }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spim_testdata"]

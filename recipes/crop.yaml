@@ -1,0 +1,25 @@
+# Real raw tiles: 2 x 3 tiles over a row seam at the hippocampus, binned 2x.
+name: spim-crop-3um
+title: SPIM test data crop
+prefix: 20-18-38_sub-02_Abeta 647_CD31 561_Iba1 488_4x_crop
+description: >-
+  Crop of a 4x lightsheet scan of a cleared mouse brain: 2 x 3 neighbouring raw
+  tiles around the seam of two tile rows (hippocampus and cortex), 256 planes,
+  averaged 2 x 2 x 2. The tiles are real camera data with the instrument's own
+  shading and stage errors. The volumes are the tiles stitched with SPIMprep.
+derived_from: sub-02, 4x (1.625 x 1.625 x 2.755 um), 4 x 19 tiles
+authors: [Ali Khan, MIND]
+orientation: RPI
+channels:
+  - {name: Abeta, excitation: 640, emission: 680, color: FF0000}
+  - {name: CD31, excitation: 561, emission: 620, color: 00FF00}
+  - {name: Iba1, excitation: 488, emission: 525, color: 00A0FF}
+crop:
+  rows: [1, 2]
+  cols: [14, 15, 16]
+  z: [1400, 1656]
+  y_keep: 640
+  bin: [2, 2, 2]
+bids:
+  subject: "02"
+  acq: 4xcrop

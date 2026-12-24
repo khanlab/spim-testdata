@@ -1,0 +1,32 @@
+# Whole brain at 13 um in plane, cut into 3 x 3 overlapping tiles again.
+name: spim-brain-13um
+title: SPIM test data whole brain 13um
+prefix: 16-20-02_sub-01_Abeta 647_CD31 561_YoPro 488_4x_13um
+created: "2025-10-07T16:20:02"
+description: >-
+  Whole cleared mouse brain, from a stitched 4x lightsheet scan averaged to 13 um
+  in plane. The volumes are the averaged scan. The tiles were cut from it again
+  with known position errors, shading and tile gains (truth/), so stitching can be
+  checked against the volume. Acquisition settings that are not known for this
+  scan (e.g. laser power) are left out of the tile metadata.
+derived_from: sub-01, 4x stitched (1.625 x 1.625 x 2.75 um)
+authors: [Ali Khan, MIND]
+# the stitched source file is RAI; flipping y gives the raw tiles' orientation
+orientation: RPI
+channels:
+  - {name: Abeta, excitation: 640, emission: 680, color: FF0000}
+  - {name: CD31, excitation: 561, emission: 620, color: 00FF00}
+  - {name: YoPro, excitation: 488, emission: 525, color: 00A0FF}
+retile:
+  level: 2
+  bin: [1, 2, 2]
+  flip: [y]
+  grid: [3, 3]
+  overlap: [96, 96]
+  jitter: [1, 3, 3]
+  shading: 0.2
+  gain: 0.08
+  seed: 1
+bids:
+  subject: "01"
+  acq: 4x13um
