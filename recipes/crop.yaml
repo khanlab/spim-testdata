@@ -7,7 +7,7 @@ description: >-
   tiles around the seam of two tile rows (hippocampus and cortex), 256 planes,
   averaged 2 x 2 x 2. The tiles are real camera data with the instrument's own
   shading and stage errors. The volumes are the tiles stitched with SPIMprep.
-derived_from: sub-02, 4x (1.625 x 1.625 x 2.755 um), 4 x 19 tiles
+derived_from: 4x (1.625 x 1.625 x 2.755 um), 4 x 19 tiles
 authors: [Ali Khan, MIND]
 orientation: RPI
 channels:

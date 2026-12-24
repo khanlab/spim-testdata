@@ -39,7 +39,8 @@ that, so give it to tools that ask. `SHA256SUMS` has the checksums.
   in the OME-XML and `measurementInfo.txt` describe the files as they are here.
   Laser, light sheet and camera settings are those of the original scan (crop), or
   left out where they are not known (brains). File names, titles and UUIDs are new,
-  and the manufacturer's calibration tables are removed.
+  and the manufacturer's calibration tables are removed. Subject labels are new too,
+  and nothing about the animals is included beyond the species.
 
 ## Use
 

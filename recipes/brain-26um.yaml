@@ -9,7 +9,7 @@ description: >-
   with known position errors, shading and tile gains (truth/), so stitching can be
   checked against the volume. Acquisition settings that are not known for this
   scan (e.g. laser power) are left out of the tile metadata.
-derived_from: sub-01, 4x stitched (1.625 x 1.625 x 2.75 um)
+derived_from: 4x stitched (1.625 x 1.625 x 2.75 um)
 authors: [Ali Khan, MIND]
 # the stitched source file is RAI; flipping y gives the raw tiles' orientation
 orientation: RPI
