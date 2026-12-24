@@ -6,6 +6,9 @@ Makes small lightsheet test datasets from full-size 4x scans, for testing
 [mind-spim-qc](https://github.com/khanlab/mind-spim-qc). Each dataset is the same
 sample in every format those tools read.
 
+**Download:** [doi.org/10.5281/zenodo.25588128](https://doi.org/10.5281/zenodo.25588128)
+(CC-BY-4.0, 6 GB in total; each file can be downloaded separately).
+
 | dataset | what it is | voxel (x, y, z) | tiles |
 |---|---|---|---|
 | `spim-crop-3um` | real raw tiles around a row seam (hippocampus, cortex); Abeta, CD31, Iba1 | 3.25 × 3.25 × 5.51 µm | 2 × 3 of 128 × 320 × 217 |
